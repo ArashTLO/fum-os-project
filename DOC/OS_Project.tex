@@ -1,0 +1,826 @@
+\documentclass[a4paper,10pt]{article}
+
+% ══════════════════════════════════════════════════════════════════
+%  PACKAGES   —   xepersian must be loaded absolutely last
+% ══════════════════════════════════════════════════════════════════
+\usepackage{geometry}
+\geometry{a4paper, top=2.5cm, bottom=2.5cm, left=2.8cm, right=2.8cm}
+
+\usepackage{amsmath,amsfonts,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{float}
+
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{mdframed}
+
+% ── xepersian LAST ────────────────────────────────────────────────
+\usepackage{xepersian}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  FONTS
+% ══════════════════════════════════════════════════════════════════
+\settextfont{Vazir.ttf}[
+  BoldFont = Vazir-Bold.ttf,
+  Path     = fonts/
+]
+\setlatintextfont{Vazir.ttf}[
+  BoldFont = Vazir-Bold.ttf,
+  Path     = fonts/
+]
+
+
+% ══════════════════════════════════════════════════════════════════
+%  COLOR PALETTE  —  Dark Theme + Electric Blue
+% ══════════════════════════════════════════════════════════════════
+% -- Backgrounds --
+\definecolor{PageBG}{HTML}{1A1D2E}        % main page bg
+\definecolor{SurfaceDark}{HTML}{12141F}   % title page / deep surfaces
+\definecolor{SectionBG}{HTML}{1B2A45}     % section banner bg
+\definecolor{StripeDeep}{HTML}{0B2035}    % right-stripe fill
+
+% -- Accent --
+\definecolor{AccentBlue}{HTML}{38BDF8}    % electric blue (primary)
+\definecolor{AccentLight}{HTML}{7DD3FC}   % lighter electric blue (headings)
+\definecolor{RuleBlue}{HTML}{1E3A5A}      % subtle rule / divider
+
+% -- Text --
+\definecolor{TextMain}{HTML}{DCE3EC}      % main body text
+\definecolor{TextMuted}{HTML}{8B9BB4}     % captions, headers, muted
+
+% -- Tables --
+\definecolor{TableOdd}{HTML}{1A1E2E}
+\definecolor{TableEven}{HTML}{141824}
+\definecolor{BorderLine}{HTML}{263650}
+
+% -- Code --
+\definecolor{CodeBG}{HTML}{13131F}        % code area background
+\definecolor{CodeHeader}{HTML}{0D0D1A}    % title-bar above code block
+\definecolor{CodeFG}{HTML}{ABB2BF}
+\definecolor{CodeKW}{HTML}{38BDF8}        % keywords  → electric blue
+\definecolor{CodeStr}{HTML}{98C379}       % strings   → green
+\definecolor{CodeCmt}{HTML}{5C6370}       % comments  → gray
+\definecolor{CodeNum}{HTML}{E5C07B}       % numbers   → amber
+
+% -- Terminal dots --
+\definecolor{DotRed}{HTML}{FF5F57}
+\definecolor{DotYellow}{HTML}{FFBD2E}
+\definecolor{DotGreen}{HTML}{28C840}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  PAGE THEME
+% ══════════════════════════════════════════════════════════════════
+\pagecolor{PageBG}
+\color{TextMain}
+\arrayrulecolor{BorderLine}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  SECTION / SUBSECTION FORMATTING
+% ══════════════════════════════════════════════════════════════════
+\titleformat{\section}
+  {\large\bfseries}
+  {{\colorbox{SectionBG}{\color{AccentBlue}\hspace{5pt}\thesection\hspace{5pt}}}}
+  {8pt}
+  {\color{AccentLight}}
+  [\vspace{-3pt}{\color{SectionBG}\rule{\linewidth}{3pt}}\vspace{5pt}]
+\titlespacing*{\section}{0pt}{20pt}{8pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{AccentBlue}}
+  {\thesubsection.}{0.5em}{}
+  [\vspace{2pt}{\color{RuleBlue}\rule{\linewidth}{0.7pt}}\vspace{4pt}]
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\small\bfseries\color{TextMuted}}
+  {\thesubsubsection.}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt}{2pt}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  HEADER / FOOTER
+% ══════════════════════════════════════════════════════════════════
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\color{TextMuted} سیستم عامل — \lr{Parity Search Engine}}
+\fancyhead[L]{\small\color{TextMuted} دانشگاه فردوسی مشهد}
+\fancyfoot[C]{\small\color{TextMuted}\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\color{RuleBlue}\hrule width\headwidth height\headrulewidth\relax}
+\renewcommand{\footrulewidth}{0pt}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  TABLE HELPERS
+% ══════════════════════════════════════════════════════════════════
+\renewcommand{\arraystretch}{1.4}
+
+\newenvironment{stripetable}[1]{%
+  \rowcolors{2}{TableOdd}{TableEven}%
+  \begin{tabular}{#1}%
+}{%
+  \end{tabular}%
+}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  CODE LISTINGS
+%  — wrap lstlisting in \begin{LTR}...\end{LTR} (xepersian requirement)
+%  — use \codefilehead{filename} immediately before lstlisting
+% ══════════════════════════════════════════════════════════════════
+
+% Terminal title-bar above code block
+\newcommand{\codefilehead}[1]{%
+  \noindent\colorbox{CodeHeader}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}%
+      \begin{LTR}%
+        \hspace{8pt}%
+        {\color{DotRed}\small$\bullet$}%
+        \hspace{2pt}{\color{DotYellow}\small$\bullet$}%
+        \hspace{2pt}{\color{DotGreen}\small$\bullet$}%
+        \hfill%
+        {\ttfamily\scriptsize\color{TextMuted}#1}%
+        \hspace{8pt}%
+      \end{LTR}%
+      \vspace{4pt}%
+    }%
+  }%
+  \vspace{-1pt}%
+}
+
+\lstdefinestyle{myccode}{
+  language=C,
+  backgroundcolor=\color{CodeBG},
+  basicstyle=\ttfamily\footnotesize\color{CodeFG},
+  keywordstyle=\color{CodeKW}\bfseries,
+  stringstyle=\color{CodeStr},
+  commentstyle=\color{CodeCmt}\itshape,
+  numberstyle=\tiny\color{TextMuted},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=4,
+  breaklines=true,
+  numbers=left,
+  numbersep=8pt,
+  xleftmargin=2em,
+  xrightmargin=0.5em,
+  frame=single,
+  rulecolor=\color{BorderLine},
+  framesep=5pt,
+  aboveskip=0pt,   % header bar sits flush on top
+}
+
+\lstdefinestyle{terminal}{
+  backgroundcolor=\color{CodeBG},
+  basicstyle=\ttfamily\footnotesize\color{CodeStr},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{BorderLine},
+  framesep=5pt,
+  xleftmargin=1em,
+  xrightmargin=0.5em,
+}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  NOTE BOX
+%  rightline=true → accent stripe on the RTL reading-start side
+% ══════════════════════════════════════════════════════════════════
+\newmdenv[
+  backgroundcolor=SurfaceDark,
+  fontcolor=white,
+  linecolor=AccentBlue,
+  linewidth=2.5pt,
+  topline=false,
+  bottomline=false,
+  leftline=false,
+  rightline=true,
+  innerleftmargin=10pt,
+  innerrightmargin=16pt,
+  innertopmargin=9pt,
+  innerbottommargin=9pt,
+  skipabove=10pt,
+  skipbelow=10pt,
+]{notebox}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  TIKZ NODE STYLES
+% ══════════════════════════════════════════════════════════════════
+\tikzset{
+  myblock/.style={
+    rectangle, rounded corners, draw=BorderLine, thick,
+    text centered, minimum height=1cm, text=TextMain, fill=SurfaceDark
+  },
+  mystartstop/.style={
+    rectangle, rounded corners=12pt, draw=AccentBlue, very thick,
+    text centered, minimum height=1cm, text=TextMain, fill=SectionBG
+  },
+  mydecision/.style={
+    diamond, draw=AccentBlue, thick, aspect=2,
+    text centered, inner sep=1pt, text=TextMain, fill=SurfaceDark
+  },
+  myarrow/.style={-{Latex[length=3mm]}, thick, draw=AccentBlue}
+}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  TOC COLORS
+% ══════════════════════════════════════════════════════════════════
+\renewcommand{\cftsecfont}{\bfseries\color{AccentBlue}}
+\renewcommand{\cftsecpagefont}{\color{TextMuted}}
+\renewcommand{\cftsubsecfont}{\color{TextMain}}
+\renewcommand{\cftsubsecpagefont}{\color{TextMuted}}
+\renewcommand{\cftsecdotsep}{\cftdotsep}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  MISC
+% ══════════════════════════════════════════════════════════════════
+\renewcommand{\baselinestretch}{1.25}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+
+% ══════════════════════════════════════════════════════════════════
+%  BEGIN DOCUMENT
+% ══════════════════════════════════════════════════════════════════
+\begin{document}
+
+
+  % ──────────────────────────────────────────────────────────────────
+  %  TITLE PAGE
+  % ──────────────────────────────────────────────────────────────────
+  \begin{titlepage}
+    \newgeometry{top=2.2cm, bottom=1.5cm, left=2.5cm, right=3.8cm}
+    \pagecolor{SurfaceDark}
+
+    % ── Right accent stripe (TikZ overlay) ─────────────────────────
+    \begin{tikzpicture}[remember picture, overlay]
+      % Deep blue fill for the stripe
+      \fill[StripeDeep]
+        (current page.north east)
+        rectangle
+        ([xshift=-1.8cm]current page.south east);
+      % Bright electric-blue line at the inner edge
+      \draw[AccentBlue, line width=1.5pt]
+        ([xshift=-1.8cm]current page.north east)
+        --
+        ([xshift=-1.8cm]current page.south east);
+      % Small dot accents along the stripe
+      \fill[AccentBlue!70]
+        ([xshift=-0.9cm, yshift=-4cm]current page.north east) circle (2pt);
+      \fill[AccentBlue!70]
+        ([xshift=-0.9cm, yshift=-4.7cm]current page.north east) circle (2pt);
+      \fill[AccentBlue!70]
+        ([xshift=-0.9cm, yshift=-5.4cm]current page.north east) circle (2pt);
+    \end{tikzpicture}
+
+    \begin{center}
+
+      % University logo
+      \includegraphics[scale=1.0]{assets/fum-logo.png}
+
+      \vspace{0.55cm}
+
+      % Decorative divider
+      \noindent\makebox[\linewidth]{%
+        \textcolor{AccentBlue}{\rule{0.45\linewidth}{1.3pt}}%
+        \hspace{5pt}\textcolor{AccentBlue}{\large$\bullet$}%
+        \hspace{-1pt}\textcolor{AccentBlue!55}{\small$\bullet$}%
+        \hspace{-1pt}\textcolor{AccentBlue!55}{\small$\bullet$}%
+        \hspace{5pt}\textcolor{AccentBlue}{\rule{0.45\linewidth}{1.3pt}}%
+      }
+
+      \vspace{0.55cm}
+
+      {\Huge\bfseries\color{TextMain} سیستم عامل}\\[0.3cm]
+      {\large\color{TextMuted}
+        دانشگاه فردوسی مشهد
+        \quad{\color{RuleBlue}$|$}\quad
+        گروه مهندسی کامپیوتر
+      }\\[0.2cm]
+      {\normalsize\color{TextMuted} استاد: دکتر اله‌بخش}
+
+      \vspace{0.55cm}
+
+      % Same divider mirrored
+      \noindent\makebox[\linewidth]{%
+        \textcolor{AccentBlue}{\rule{0.45\linewidth}{1.3pt}}%
+        \hspace{5pt}\textcolor{AccentBlue}{\large$\bullet$}%
+        \hspace{-1pt}\textcolor{AccentBlue!55}{\small$\bullet$}%
+        \hspace{-1pt}\textcolor{AccentBlue!55}{\small$\bullet$}%
+        \hspace{5pt}\textcolor{AccentBlue}{\rule{0.45\linewidth}{1.3pt}}%
+      }
+
+      \vspace{0.9cm}
+
+      {\LARGE\bfseries\color{AccentBlue}\lr{The Parity Search Engine}}\\[0.3cm]
+      {\large\color{AccentLight} موتور جستجوی موازی در لاگ‌فایل‌ها}\\[0.4cm]
+      {\normalsize\color{TextMuted}
+        \lr{Processes}
+        \hspace{8pt}\textcolor{AccentBlue!40}{$\triangleright$}\hspace{8pt}
+        \lr{Threads}
+        \hspace{8pt}\textcolor{AccentBlue!40}{$\triangleright$}\hspace{8pt}
+        \lr{Synchronization}
+      }
+
+      \vspace{1.0cm}
+
+      % ── TA info table ───────────────────────────────────────────
+      \arrayrulecolor{AccentBlue}
+      \renewcommand{\arraystretch}{1.65}
+      \begin{tabular}{c@{\hspace{10pt}}c@{\hspace{10pt}}c}
+        \specialrule{1.5pt}{0pt}{3pt}
+        \rowcolor{SectionBG}
+        {\color{AccentBlue}\small\bfseries \#} &
+        {\color{AccentBlue}\small\bfseries نام و نام‌خانوادگی} &
+        {\color{AccentBlue}\small\bfseries ایدی} \\[2pt]
+        \arrayrulecolor{BorderLine}\midrule
+        \rowcolor{TableOdd}
+        {\color{AccentBlue}\bfseries ۱} & امیررضا ثمری  & \lr{@CoreyBryant(telegram)} \\
+        \rowcolor{TableEven}
+        {\color{AccentBlue}\bfseries ۲} & عطا جلیلیان  & \lr{@Ataj82(telegram-bale)}  \\
+        {\color{AccentBlue}\bfseries ۳} & مبین تیمورپور & \lr{@MobinlTe(telegram-bale)}  \\
+        \rowcolor{TableOdd}
+        {\color{AccentBlue}\bfseries 4} & آرمان بیجاری  & \lr{@arman\_bjr(telegram-bale)}   \\
+        \arrayrulecolor{AccentBlue}\specialrule{1.0pt}{2pt}{0pt}
+      \end{tabular}
+      \arrayrulecolor{BorderLine}
+      \renewcommand{\arraystretch}{1.4}
+
+      \vspace{0.6cm}
+
+      \noindent{\color{RuleBlue}\rule{\linewidth}{0.8pt}}
+      \vspace{0.25cm}
+      {\small\color{TextMuted} نیم‌سال دوم \ ۱۴۰۴-۱۴۰۵}
+
+    \end{center}
+  \end{titlepage}
+
+  % Restore geometry and background for content pages
+  \restoregeometry
+  \pagecolor{PageBG}
+
+
+  % ──────────────────────────────────────────────────────────────────
+  %  TABLE OF CONTENTS
+  % ──────────────────────────────────────────────────────────────────
+  \tableofcontents
+  \newpage
+
+
+  % ══════════════════════════════════════════════════════════════════
+  %  DOCUMENT BODY
+  % ══════════════════════════════════════════════════════════════════
+
+  % ──────────────────────────────────────────────────────────────────
+  \section{معرفی پروژه}
+  % ──────────────────────────────────────────────────────────────────
+
+  در این پروژه از شما خواسته می‌شود که یک موتور جستجوی موازی با نام
+  \lr{Parity Search Engine} به زبان \lr{C} پیاده‌سازی کنید.
+  هدف این برنامه، یافتن یک رشته‌ی دلخواه در مجموعه‌ای از فایل‌های لاگ است
+  که به‌صورت همزمان از طریق چندین فرآیند و نخ پردازش می‌شوند.
+
+  این پروژه به‌گونه‌ای طراحی شده که مفاهیم سه فصل اصلی درس — فرآیندها،
+  نخ‌ها و هم‌گام‌سازی — را به‌صورت یکپارچه در عمل به‌کار می‌گیرد.
+  هر فصل مستقیماً به یک لایه‌ی معماری نگاشت می‌شود و پیاده‌سازی هر بخش
+  نیازمند تسلط واقعی بر مفاهیم همان فصل است.
+
+  \begin{notebox}
+  هدف از این پروژه نوشتن کدی نیست که «کار کند»؛
+  بلکه باید ثابت کنید که قادر به طراحی یک سیستم همزمان
+  \textbf{صحیح} هستید: بدون \lr{race condition}،
+  بدون \lr{deadlock}، و مقاوم در برابر خرابی‌های غیرمنتظره.
+  \end{notebox}
+
+
+  % ──────────────────────────────────────────────────────────────────
+  \section{معماری کلی سیستم}
+  % ──────────────────────────────────────────────────────────────────
+
+  سیستم از سه لایه‌ی مستقل ولی به‌هم‌پیوسته تشکیل شده است.
+  جدول زیر این نگاشت را نشان می‌دهد:
+
+  \vspace{6pt}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.7}
+  \arrayrulecolor{BorderLine}
+  \begin{tabular}{>{\color{AccentBlue}\bfseries}c c c}
+    \arrayrulecolor{AccentBlue}\specialrule{1.5pt}{0pt}{2pt}
+    \rowcolor{SectionBG}
+    لایه & مفهوم اصلی & ابزارها \\
+    \arrayrulecolor{BorderLine}\midrule
+    \rowcolor{TableOdd}  ۱ & فرآیندها و ارتباط بین‌فرآیندی &
+      \lr{fork()\,·\,waitpid()\,·\,pipe()} \\
+    \rowcolor{TableEven} ۲ & نخ‌ها و صف کار مشترک &
+      \lr{pthread\_create()\,·\,Work Queue} \\
+    \rowcolor{TableOdd}  ۳ & هم‌گام‌سازی منابع مشترک &
+      \lr{pthread\_mutex\_t\,·\,pthread\_cond\_t} \\
+    \arrayrulecolor{AccentBlue}\specialrule{1pt}{2pt}{0pt}
+  \end{tabular}
+  \end{center}
+  \arrayrulecolor{BorderLine}
+  \renewcommand{\arraystretch}{1.4}
+
+  \begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \node[mystartstop, minimum width=10cm, minimum height=1.1cm] (mgr) at (0,0) {%
+      {\bfseries\color{AccentBlue}\lr{Manager Process}}
+      \enskip{\small\color{TextMuted}
+        \lr{fork()} $\times$ P \; $|$ \; \lr{waitpid()} \; $|$ \; \lr{pipe read}}};
+
+    \node[myblock, minimum width=3.8cm, minimum height=1.8cm] (s1) at (-4,-3.5) {};
+    \node[myblock, minimum width=3.8cm, minimum height=1.8cm] (s2) at (0,-3.5) {};
+    \node[myblock, minimum width=3.8cm, minimum height=1.8cm] (sP) at (4,-3.5) {};
+
+    \node[color=AccentLight, font=\small\bfseries] at (-4,-2.85) {\lr{Searcher 1}};
+    \node[color=AccentLight, font=\small\bfseries] at (0,-2.85)  {\lr{Searcher 2}};
+    \node[color=AccentLight, font=\small\bfseries] at (4,-2.85)  {\lr{Searcher P}};
+
+    \node[fill=CodeBG, rounded corners=2pt, font=\tiny\color{TextMuted},
+          inner sep=4pt, minimum width=3cm] at (-4,-3.65)
+          {\lr{Thread Pool — T threads}};
+    \node[fill=CodeBG, rounded corners=2pt, font=\tiny\color{TextMuted},
+          inner sep=4pt, minimum width=3cm] at (0,-3.65)
+          {\lr{Thread Pool — T threads}};
+    \node[fill=CodeBG, rounded corners=2pt, font=\tiny\color{TextMuted},
+          inner sep=4pt, minimum width=3cm] at (4,-3.65)
+          {\lr{Thread Pool — T threads}};
+
+    \node[color=TextMuted, font=\large] at (2.1,-3.5) {$\cdots$};
+
+    % fork arrows
+    \draw[myarrow] (-2.2,-0.55) -- (s1.north);
+    \draw[myarrow] (0,-0.55)    -- (s2.north);
+    \draw[myarrow] (2.2,-0.55)  -- (sP.north);
+    \node[font=\tiny, color=CodeStr] at (-1.1,-2.0) {\lr{fork()}};
+
+    % pipe arrows: searcher → manager  (dashed, routed around outside)
+    % s1: depart from north-west corner, go left, up, right into mgr.west
+    \draw[->, dashed, AccentLight!65, line width=0.9pt]
+      (-5.9,-2.6) -- (-6.5,-2.6) -- (-6.5,0) -- (-5,0);
+    % s2: depart slightly right of north, straight up into mgr.south
+    \draw[->, dashed, AccentLight!65, line width=0.9pt]
+      (0.7,-2.6) -- (0.7,-0.55);
+    % sP: depart from north-east corner, go right, up, left into mgr.east
+    \draw[->, dashed, AccentLight!65, line width=0.9pt]
+      (5.9,-2.6) -- (6.5,-2.6) -- (6.5,0) -- (5,0);
+
+    \node[font=\scriptsize, color=AccentLight!65, right=4pt] at (-6.5,-1.3)
+      {\lr{pipe (count)}};
+  \end{tikzpicture}
+  \caption{نمای کلی معماری \lr{Parity Search Engine}}
+  \label{fig:arch}
+  \end{figure}
+	\newpage
+  \subsection{لایه اول — فرآیندها}
+
+  فرآیند اصلی برنامه با عنوان \lr{Manager} توسط کاربر از خط فرمان اجرا می‌شود.
+  این فرآیند با استفاده از \lr{fork()} تعداد \lr{P} فرآیند فرزند به نام
+  \lr{Searcher} ایجاد می‌کند.
+  هر \lr{Searcher} مسئول پوشش دادن بخشی از فایل‌های ورودی است و پس از اتمام
+  کار، تعداد تطابق‌های یافته‌ی خود را از طریق یک \lr{pipe} به \lr{Manager}
+  گزارش می‌دهد.
+
+  \lr{Manager} همچنین باید نقش یک \textbf{نگهبان فرآیند}
+  (\lr{Process Monitor}) را ایفا کند:
+  با فراخوانی \lr{waitpid()} وضعیت خروج هر فرزند را پایش می‌کند؛
+  چنانچه فرزندی به‌دلیل خطا — مانند \lr{segfault} — به‌صورت غیرعادی
+  خاتمه یابد، \lr{Manager} باید آن را شناسایی کرده و مجدداً راه‌اندازی کند.
+
+
+  \subsection{لایه دوم — نخ‌ها}
+
+  هر فرآیند \lr{Searcher} در درون خود یک \lr{Thread Pool} با تعداد
+  \lr{T} نخ ایجاد می‌کند.
+  به‌جای اینکه یک نخ مجزا به هر فایل اختصاص یابد، نخ‌ها باید مسیر فایل‌ها
+  را از یک صف کار مشترک (\lr{Shared Work Queue}) دریافت کنند.
+  این طراحی یک اصل مهم را در عمل نشان می‌دهد: نخ‌های یک فرآیند،
+  \lr{heap} و \lr{file descriptor} های یکسانی دارند —
+  برخلاف دو فرآیند مستقل که فضای آدرس جداگانه دارند.
+
+
+  \subsection{لایه سوم — هم‌گام‌سازی}
+
+  از آنجا که چند نخ به‌صورت همزمان از صف کار می‌خوانند و به ساختار
+  نتایج می‌نویسند، دسترسی به این منابع مشترک باید محافظت شود:
+
+  \begin{itemize}
+    \item \textbf{صف کار:}
+      دسترسی به \lr{Work Queue} باید با \lr{pthread\_mutex\_t} قفل‌گذاری شود
+      تا \lr{race condition} پیش نیاید.
+
+    \item \textbf{انتظار هوشمند:}
+      زمانی که صف خالی است، نخ‌ها نباید با حلقه‌ی سرگردان (\lr{busy-wait})
+      منتظر بمانند.
+      از \lr{pthread\_cond\_wait()} برای خواب کردن نخ و
+      \lr{pthread\_cond\_signal()} برای بیدار کردن آن استفاده کنید.
+
+    \item \textbf{شمارنده‌ی نتایج:}
+      متغیر مشترکی که تعداد کل تطابق‌ها را نگه می‌دارد نیز باید
+      با یک \lr{mutex} محافظت شود.
+  \end{itemize}
+
+
+  % ──────────────────────────────────────────────────────────────────
+  \section{رابط خط فرمان}
+  % ──────────────────────────────────────────────────────────────────
+
+  برنامه باید دقیقاً به شکل زیر از خط فرمان قابل اجرا باشد:
+
+  \codefilehead{نحوه‌ی اجرا}
+  \begin{LTR}
+  \begin{lstlisting}[style=terminal]
+./search -p <num_processes> -t <num_threads> -s <search_string> <directory>
+  \end{lstlisting}
+  \end{LTR}
+
+  \textbf{مثال:}
+
+  \codefilehead{نمونه‌ی اجرا}
+  \begin{LTR}
+  \begin{lstlisting}[style=terminal]
+./search -p 4 -t 8 -s "ERROR" /var/log
+  \end{lstlisting}
+  \end{LTR}
+
+  \vspace{6pt}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.7}
+  \begin{tabular}{>{\ttfamily\color{AccentBlue}}c c p{7cm}}
+    \arrayrulecolor{AccentBlue}\specialrule{1.5pt}{0pt}{2pt}
+    \rowcolor{SectionBG}
+    {\normalfont\color{AccentBlue}\bfseries آرگومان} &
+    {\normalfont\color{AccentBlue}\bfseries نوع} &
+    {\normalfont\color{AccentBlue}\bfseries توضیح} \\
+    \arrayrulecolor{BorderLine}\midrule
+    \rowcolor{TableOdd}  -p & عدد صحیح مثبت &
+      تعداد فرآیندهای \lr{Searcher} که باید ایجاد شوند \\
+    \rowcolor{TableEven} -t & عدد صحیح مثبت &
+      تعداد نخ‌های درون هر \lr{Searcher} \\
+    \rowcolor{TableOdd}  -s & رشته‌ی متنی &
+      رشته‌ای که باید در فایل‌های لاگ جستجو شود \\
+    \rowcolor{TableEven} <directory> & مسیر &
+      پوشه‌ای که جستجو در تمام فایل‌های زیرمجموعه‌ی آن انجام می‌شود \\
+    \arrayrulecolor{AccentBlue}\specialrule{1pt}{2pt}{0pt}
+  \end{tabular}
+  \end{center}
+  \arrayrulecolor{BorderLine}
+  \renewcommand{\arraystretch}{1.4}
+
+  خروجی نهایی برنامه باید تعداد کل تطابق‌های یافته‌شده در تمام فایل‌ها را
+  به‌همراه نام فایل و شماره‌ی خط مربوطه در خروجی استاندارد چاپ کند.
+
+
+  % ──────────────────────────────────────────────────────────────────
+  \section{خواسته‌های فنی}
+  % ──────────────────────────────────────────────────────────────────
+
+  \subsection{فرآیندها و ارتباط بین‌فرآیندی}
+
+  \begin{itemize}
+    \item \lr{Manager} باید بلافاصله پس از شروع، تمام \lr{P} فرآیند
+      \lr{Searcher} را با \lr{fork()} ایجاد کند.
+
+    \item هر \lr{Searcher} باید فهرست فایل‌های مسئولیت خود را
+      دریافت کرده و جستجو را انجام دهد.
+      توزیع فایل‌ها بین \lr{Searcher} ها باید یکنواخت باشد.
+
+    \item ارتباط بین \lr{Searcher} و \lr{Manager} باید از طریق
+      \lr{pipe} (\lr{anonymous pipe}) انجام شود.
+      هر \lr{Searcher} تعداد کل تطابق‌های یافته‌شده در قالب یک عدد صحیح
+      به \lr{Manager} ارسال می‌کند.
+
+    \item \lr{Manager} باید نگهبان فرآیندها باشد: اگر یک \lr{Searcher}
+      با کد خروج غیرصفر یا به‌دلیل سیگنال خاتمه یابد،
+      \lr{Manager} باید آن را با \lr{waitpid()} شناسایی و
+      یک \lr{Searcher} جایگزین برای همان بخش از فایل‌ها راه‌اندازی کند.
+  \end{itemize}
+
+
+  \subsection{نخ‌ها و صف کار مشترک}
+
+  \begin{itemize}
+    \item هر \lr{Searcher} باید دقیقاً \lr{T} نخ با
+      \lr{pthread\_create()} بسازد.
+      نخ‌ها باید پیش از شروع جستجو آماده باشند
+      (الگوی \lr{Thread Pool}).
+
+    \item فهرست فایل‌هایی که باید پردازش شوند باید در یک
+      صف مشترک (\lr{Work Queue}) قرار گیرد.
+      هر نخ یک فایل از ابتدای صف برمی‌دارد، آن را جستجو می‌کند
+      و سپس دوباره به صف مراجعه می‌کند تا فایل بعدی را بگیرد.
+
+    \item وقتی صف خالی شد و تمام فایل‌ها پردازش شدند،
+      \lr{Manager} باید به‌شکل مناسب به نخ‌ها اعلام کند که کار تمام شده
+      و آن‌ها باید به‌پاکیزگی خاتمه یابند.
+  \end{itemize}
+
+	\newpage
+  \subsection{هم‌گام‌سازی}
+
+  \begin{itemize}
+
+    \item تمام دسترسی ها به صف کار ها باید درون یک ناحیه بحرانی محافظت شوند.
+    \item نخ‌هایی که صف خالی می‌بینند باید با
+      \lr{pthread\_cond\_wait()} به‌خواب بروند.
+      اضافه شدن فایل جدید به صف باید با
+      \lr{pthread\_cond\_signal()} یک نخ خواب را بیدار کند.
+    \item متغیر مشترک \lr{total\_matches} که تعداد کل تطابق‌ها را
+      نگه‌داری می‌کند باید با یک \lr{mutex} جداگانه محافظت شود.
+      هیچ‌گونه آپدیت بدون قفل قابل قبول نیست.
+
+    \item برنامه‌ی شما نباید در هیچ حالتی دچار
+      \lr{deadlock} شود — حتی زمانی که یک فایل غیرقابل‌خواندن باشد
+      یا مجوز دسترسی وجود نداشته باشد.
+  \end{itemize}
+
+
+  % ──────────────────────────────────────────────────────────────────
+  \section{تحویل‌دادنی‌ها}
+  % ──────────────────────────────────────────────────────────────────
+
+  تمام موارد زیر را در قالب یک فایل فشرده‌ی \lr{ZIP} با نام
+  \lr{StudentID1\_StudentID2.zip} از طریق سامانه آموزشی دانشگاه ارسال کنید:
+
+  \begin{enumerate}
+    \item \textbf{کد منبع:}
+      تمام فایل‌های \lr{.c} و \lr{.h} پروژه به‌همراه یک
+      \lr{Makefile} که با دستور \lr{make} برنامه را بسازد.
+      کد باید با پرچم‌های زیر بدون هیچ خطا یا هشداری کامپایل شود:
+
+      \codefilehead{Makefile — دستور کامپایل}
+      \begin{LTR}
+      \begin{lstlisting}[style=terminal]
+gcc -Wall -Wextra -pthread -fsanitize=thread -o search *.c
+      \end{lstlisting}
+      \end{LTR}
+
+	\begin{notebox}
+		پرچم \lr{-fsanitize=thread} به کامپایلر می‌گوید که ابزار
+		\lr{ThreadSanitizer} را فعال کند.
+		این ابزار در زمان اجرا، تمام \lr{race condition} های احتمالی را
+		شناسایی و گزارش می‌کند.
+		اگر برنامه‌ی شما با این پرچم کامپایل نشود یا
+		در زمان اجرا خطای \lr{ThreadSanitizer} داشته باشد،
+		بخش‌های مربوطه نمره دریافت نخواهند کرد.
+	\end{notebox}
+    \item \textbf{داکیومنت فنی} (فایل \lr{PDF}):
+      یک گزارش مکتوب که شامل موارد زیر باشد:
+      \begin{itemize}
+        \item توضیح کلی طراحی و معماری کدی که نوشته‌اید.
+        \item توضیح بخش‌های مهم کد: چگونه صف کار را پیاده‌سازی کردید،
+          چگونه از \lr{deadlock} جلوگیری کردید،
+          و \lr{Process Monitor} چطور کار می‌کند.
+        \item نتایج آزمایش عملکرد: خروجی دستور
+          \lr{time} برای چند ترکیب مختلف از \lr{-p} و \lr{-t}
+          و تحلیل کوتاهی از نتایج.
+      \end{itemize}
+  \end{enumerate}
+
+
+  % ──────────────────────────────────────────────────────────────────
+  \newpage
+  \section{نمره‌بندی}
+  % ──────────────────────────────────────────────────────────────────
+
+  \vspace{4pt}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.75}
+  \begin{tabular}{p{7.5cm} >{\centering\arraybackslash}p{2cm} >{\centering\arraybackslash}p{2.5cm}}
+    \arrayrulecolor{AccentBlue}\specialrule{1.5pt}{0pt}{2pt}
+    \rowcolor{SectionBG}
+    {\color{AccentBlue}\bfseries بخش} &
+    {\color{AccentBlue}\bfseries درصد} &
+    {\color{AccentBlue}\bfseries معیار اصلی} \\
+    \arrayrulecolor{BorderLine}\midrule
+    \rowcolor{TableOdd}
+    ایجاد فرآیندها با \lr{fork()} و توزیع فایل‌ها &
+    \color{AccentBlue}\bfseries ۱۰\% & صحت \\
+    \rowcolor{TableEven}
+    \lr{Process Monitor}: تشخیص و راه‌اندازی مجدد &
+    \color{AccentBlue}\bfseries ۱۵\% & صحت \\
+    \rowcolor{TableOdd}
+    ارتباط بین‌فرآیندی با \lr{pipe} &
+    \color{AccentBlue}\bfseries ۱۰\% & صحت \\
+    \rowcolor{TableEven}
+    \lr{Thread Pool} و \lr{Work Queue} &
+    \color{AccentBlue}\bfseries ۲۰\% & صحت + کارایی \\
+    \rowcolor{TableOdd}
+    \lr{Mutex} روی صف کار و شمارنده‌ی نتایج &
+    \color{AccentBlue}\bfseries ۱۵\% & صحت \\
+    \rowcolor{TableEven}
+    \lr{Condition Variable}: بدون \lr{busy-wait} &
+    \color{AccentBlue}\bfseries ۱۰\% & صحت \\
+    \rowcolor{TableOdd}
+    کامپایل بدون خطا با \lr{-fsanitize=thread} &
+    \color{AccentBlue}\bfseries ۵\%  & خودکار \\
+    \rowcolor{TableEven}
+    داکیومنت فنی &
+    \color{AccentBlue}\bfseries ۱۵\% & کیفیت \\
+    \arrayrulecolor{AccentBlue}\specialrule{1.5pt}{2pt}{0pt}
+    \rowcolor{SectionBG}
+    {\bfseries جمع} &
+    {\color{AccentBlue}\bfseries ۱۰۰\%} & \\
+  \end{tabular}
+  \end{center}
+  \arrayrulecolor{BorderLine}
+  \renewcommand{\arraystretch}{1.4}
+
+  \subsection{نمره‌ی اضافه — رابط گرافیکی}
+
+  گروه‌هایی که علاوه بر کد اصلی، یک \textbf{رابط گرافیکی} برای پایش و
+  کنترل موتور جستجو پیاده‌سازی کنند، تا \textbf{\color{AccentBlue}۲۰ نمره‌ی اضافه}
+  دریافت می‌کنند.
+
+  هیچ محدودیتی در انتخاب ابزار گرافیکی وجود ندارد:
+  \lr{GTK}\,، \lr{Qt}\,، \lr{ncurses}\,، \lr{SDL}\,، \lr{Dear ImGui}\,،
+  یک \lr{web dashboard} ساده، یا هر چیز دیگری.
+  ارزیابی بر اساس \textbf{کیفیت اطلاعات نمایش داده شده} است، نه
+  زیبایی بصری.
+
+  \vspace{4pt}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.65}
+  \begin{tabular}{p{8cm} >{\centering\arraybackslash}p{3cm}}
+    \arrayrulecolor{AccentBlue}\specialrule{1.2pt}{0pt}{2pt}
+    \rowcolor{SectionBG}
+    {\color{AccentBlue}\bfseries قابلیت گرافیکی} &
+    {\color{AccentBlue}\bfseries نمره‌ی اضافه} \\
+    \arrayrulecolor{BorderLine}\midrule
+    \rowcolor{TableOdd}
+    نمایش وضعیت هر فرآیند \lr{Searcher} به‌صورت زنده
+    (در حال اجرا / خاتمه یافته / راه‌اندازی مجدد) &
+    {\color{AccentBlue}\bfseries تا ۸} \\
+    \rowcolor{TableEven}
+    نمایش وضعیت نخ‌های هر \lr{Searcher} و پیشرفت صف کار &
+    {\color{AccentBlue}\bfseries تا ۷} \\
+    \rowcolor{TableOdd}
+    امکان راه‌اندازی جستجو از طریق رابط گرافیکی
+    (تنظیم آرگومان‌ها، شروع، توقف) &
+    {\color{AccentBlue}\bfseries تا ۵} \\
+    \arrayrulecolor{AccentBlue}\specialrule{1pt}{2pt}{0pt}
+  \end{tabular}
+  \end{center}
+  \arrayrulecolor{BorderLine}
+  \renewcommand{\arraystretch}{1.4}
+
+
+  % ──────────────────────────────────────────────────────────────────
+  \section{قوانین و دستورالعمل‌ها}
+  % ──────────────────────────────────────────────────────────────────
+
+  \begin{itemize}
+    \item \textbf{‌ تیم:}
+      این پروژه به‌صورت انفرادی یا گروه‌های دونفره قابل انجام است.
+      در صورت کار گروهی، نام و شماره‌ی دانشجویی هر دو نفر باید
+      در داکیومنت و نام فایل ارسالی درج شود.
+
+    \item \textbf{شباهت در کد و تقلب:}
+      شباهت غیرمعقول بین کدهای دو تیم مختلف، تقلب تلقی شده
+      و طبق آیین‌نامه‌ی انضباطی دانشگاه رسیدگی خواهد شد.
+      استفاده از کتابخانه‌های آماده برای پیاده‌سازی صف یا
+      \lr{thread pool} مجاز نیست — باید خودتان آن را از پایه بنویسید.
+
+    \item \textbf{الزام به تسلط:}
+      در صورت درخواست، هر یک از اعضای تیم باید بتواند
+      تمام بخش‌های کد را به‌تنهایی توضیح دهد.
+      ناتوانی در توضیح یک بخش به‌منزله‌ی نداشتن مشارکت در آن بخش
+      تلقی می‌شود.
+
+    \item \textbf{زبان کد:}
+      کد باید به‌زبان \lr{C}  نوشته شود.
+      استفاده از \lr{POSIX Threads (pthreads)} الزامی است.
+
+    \item \textbf{سیستم‌عامل هدف:}
+      کد باید بر روی \lr{Linux} کامپایل و اجرا شود.
+      توصیه می‌شود توسعه را با \lr{Ubuntu 22.04} یا \lr{Debian 12}
+      انجام دهید. همچنین میتوانید از wsl روی ویندوز برای ران کردن پروژه استفاده کنید.
+  \end{itemize}
+
+
+
+\end{document}

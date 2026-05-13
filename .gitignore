@@ -1,0 +1,12 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.synctex.gz
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.tmp.*
+
+# Slides (not tracked)
+DOC/slides/
