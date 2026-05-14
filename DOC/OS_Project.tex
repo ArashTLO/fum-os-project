@@ -345,7 +345,7 @@
         \lr{Synchronization}
       }
 
-      \vspace{1.0cm}
+      \vspace{0.7cm}
 
       % ── TA info table ───────────────────────────────────────────
       \arrayrulecolor{AccentBlue}
@@ -369,10 +369,26 @@
       \arrayrulecolor{BorderLine}
       \renewcommand{\arraystretch}{1.4}
 
-      \vspace{0.6cm}
+      \vspace{0.45cm}
+
+      % ── Deadline box ────────────────────────────────────────────
+      \setlength{\fboxrule}{1pt}
+      \noindent\fcolorbox{AccentBlue}{SurfaceDark}{%
+        \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+          \vspace{5pt}
+          \centering
+          {\small\color{TextMuted} مهلت تحویل نهایی}\\[4pt]
+          {\large\bfseries\color{AccentBlue} ۲۲ خرداد ۱۴۰۵}%
+          \hspace{10pt}{\color{RuleBlue}$\big\vert$}\hspace{10pt}%
+          {\large\bfseries\color{AccentBlue}\lr{23:59}}%
+          \vspace{5pt}
+        }%
+      }
+
+      \vspace{0.3cm}
 
       \noindent{\color{RuleBlue}\rule{\linewidth}{0.8pt}}
-      \vspace{0.25cm}
+      \vspace{0.2cm}
       {\small\color{TextMuted} نیم‌سال دوم \ ۱۴۰۴-۱۴۰۵}
 
     \end{center}
@@ -409,9 +425,9 @@
   نیازمند تسلط واقعی بر مفاهیم همان فصل است.
 
   \begin{notebox}
-  هدف از این پروژه نوشتن کدی نیست که «کار کند»؛
-  بلکه باید ثابت کنید که قادر به طراحی یک سیستم همزمان
-  \textbf{صحیح} هستید: بدون \lr{race condition}،
+  هدف از این پروژه نوشتن کدی نیست که صرفا «کار کند»؛
+  بلکه باید ثابت کنید که قادر به طراحی یک سیستم همزمانِ
+  \textbf{درست} هستید: بدون \lr{race condition}،
   بدون \lr{deadlock}، و مقاوم در برابر خرابی‌های غیرمنتظره.
   \end{notebox}
 
@@ -596,7 +612,7 @@
 
 
   % ──────────────────────────────────────────────────────────────────
-  \section{خواسته‌های فنی}
+  \section{نکات پیاده سازی}
   % ──────────────────────────────────────────────────────────────────
 
   \subsection{فرآیندها و ارتباط بین‌فرآیندی}
@@ -660,17 +676,17 @@
 
 
   % ──────────────────────────────────────────────────────────────────
-  \section{تحویل‌دادنی‌ها}
+  \section{نحوه تحویل}
   % ──────────────────────────────────────────────────────────────────
 
-  تمام موارد زیر را در قالب یک فایل فشرده‌ی \lr{ZIP} با نام
-  \lr{StudentID1\_StudentID2.zip} از طریق سامانه آموزشی دانشگاه ارسال کنید:
+  تمام موارد زیر را در قالب یک فایل فشرده‌ی \lr{ZIP}
+   از طریق سامانه آموزشی دانشگاه ارسال کنید:
 
   \begin{enumerate}
     \item \textbf{کد منبع:}
       تمام فایل‌های \lr{.c} و \lr{.h} پروژه به‌همراه یک
       \lr{Makefile} که با دستور \lr{make} برنامه را بسازد.
-      کد باید با پرچم‌های زیر بدون هیچ خطا یا هشداری کامپایل شود:
+      کد باید با فلگ‌های زیر بدون هیچ خطا یا هشداری کامپایل شود:
 
       \codefilehead{Makefile — دستور کامپایل}
       \begin{LTR}
@@ -680,11 +696,11 @@ gcc -Wall -Wextra -pthread -fsanitize=thread -o search *.c
       \end{LTR}
 
 	\begin{notebox}
-		پرچم \lr{-fsanitize=thread} به کامپایلر می‌گوید که ابزار
+		فلگ \lr{-fsanitize=thread} به کامپایلر می‌گوید که ابزار
 		\lr{ThreadSanitizer} را فعال کند.
 		این ابزار در زمان اجرا، تمام \lr{race condition} های احتمالی را
 		شناسایی و گزارش می‌کند.
-		اگر برنامه‌ی شما با این پرچم کامپایل نشود یا
+		اگر برنامه‌ی شما با این فلگ کامپایل نشود یا
 		در زمان اجرا خطای \lr{ThreadSanitizer} داشته باشد،
 		بخش‌های مربوطه نمره دریافت نخواهند کرد.
 	\end{notebox}
@@ -790,35 +806,64 @@ gcc -Wall -Wextra -pthread -fsanitize=thread -o search *.c
 
 
   % ──────────────────────────────────────────────────────────────────
-  \section{قوانین و دستورالعمل‌ها}
+  \section{دستورالعمل‌ها}
   % ──────────────────────────────────────────────────────────────────
 
   \begin{itemize}
-    \item \textbf{‌ تیم:}
-      این پروژه به‌صورت انفرادی یا گروه‌های دونفره قابل انجام است.
-      در صورت کار گروهی، نام و شماره‌ی دانشجویی هر دو نفر باید
-      در داکیومنت و نام فایل ارسالی درج شود.
 
-    \item \textbf{شباهت در کد و تقلب:}
-      شباهت غیرمعقول بین کدهای دو تیم مختلف، تقلب تلقی شده
-      و طبق آیین‌نامه‌ی انضباطی دانشگاه رسیدگی خواهد شد.
-      استفاده از کتابخانه‌های آماده برای پیاده‌سازی صف یا
-      \lr{thread pool} مجاز نیست — باید خودتان آن را از پایه بنویسید.
+    \item \textbf{تیم:}
+      این پروژه به‌صورت انفرادی یا در گروه‌های دونفره قابل انجام است.
+      \textbf{آپلود فایل نهایی توسط هر دو عضو گروه الزامی است.}
 
-    \item \textbf{الزام به تسلط:}
-      در صورت درخواست، هر یک از اعضای تیم باید بتواند
+
+    \item \textbf{ارسال:}
+      فایل نهایی شامل کد و داکیومنت را با فرمت زیر در سامانه \lr{VU} بارگذاری کنید:
+
+      \vspace{4pt}
+      \begin{center}
+      \colorbox{CodeBG}{%
+        \ttfamily\small\color{CodeStr}
+        ParitySearchEngine-\textless Student.IDs\textgreater\_\textless Student.names\textgreater.zip
+      }
+      \end{center}
+      \vspace{2pt}
+
+      مثال:
+      \colorbox{CodeBG}{%
+        \ttfamily\small\color{CodeStr}
+        ParitySearchEngine-1234567890\_0987654321\_AlanTuring\_TurenAling.zip
+      }
+
+    \item \textbf{شباهت و تقلب:}
+      در صورت مشاهده‌ی شباهت میان کدهای دو گروه،
+      اگر درصد تشابه برابر یا بیشتر از \textbf{\color{AccentBlue}۵۰\%} باشد،
+      نمره‌ی هر دو طرف طبق فرمول زیر محاسبه می‌شود:
+
+      \vspace{6pt}
+      \begin{center}
+        $\displaystyle\text{نمره} = 100 - 1.5\,a$
+        \quad{\color{TextMuted}\small($a$ = درصد تشابه)}
+      \end{center}
+      \vspace{4pt}
+
+      همچنین استفاده از کتابخانه‌های آماده برای پیاده‌سازی صف یا
+      \lr{thread pool} مجاز نیست — باید از پایه نوشته شوند.
+
+    \item \textbf{تسلط:}
+      هر یک از اعضای گروه باید بتواند
       تمام بخش‌های کد را به‌تنهایی توضیح دهد.
       ناتوانی در توضیح یک بخش به‌منزله‌ی نداشتن مشارکت در آن بخش
       تلقی می‌شود.
 
     \item \textbf{زبان کد:}
-      کد باید به‌زبان \lr{C}  نوشته شود.
+      کد باید به‌زبان \lr{C} نوشته شود.
       استفاده از \lr{POSIX Threads (pthreads)} الزامی است.
 
-    \item \textbf{سیستم‌عامل هدف:}
+    \item \textbf{سیستم‌عامل:}
       کد باید بر روی \lr{Linux} کامپایل و اجرا شود.
       توصیه می‌شود توسعه را با \lr{Ubuntu 22.04} یا \lr{Debian 12}
-      انجام دهید. همچنین میتوانید از wsl روی ویندوز برای ران کردن پروژه استفاده کنید.
+      انجام دهید. همچنین می‌توانید از \lr{WSL} روی ویندوز استفاده کنید.
+
   \end{itemize}
 
 
